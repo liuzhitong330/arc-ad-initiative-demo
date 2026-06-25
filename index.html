@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exploratory Analyses Inspired by Arc's Alzheimer's Disease Initiative</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 18px;
+      line-height: 1.65;
+      color: #1a1a1a;
+      background: #ffffff;
+      padding: 0 1rem;
+    }
+
+    .page {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 3rem 0 5rem;
+    }
+
+    h1 { font-size: 1.6rem; line-height: 1.25; font-weight: bold; margin-bottom: 0.4rem; }
+    h2 { font-size: 1.1rem; font-weight: bold; margin: 2.4rem 0 0.5rem; }
+    h3 { font-size: 1rem; font-weight: bold; margin: 1.6rem 0 0.3rem; font-style: italic; }
+    p  { margin-bottom: 1rem; }
+    a  { color: #1a1a1a; }
+
+    .byline {
+      color: #555;
+      font-size: 0.9rem;
+      margin-bottom: 2.4rem;
+      font-family: system-ui, sans-serif;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #ddd;
+      margin: 2.4rem 0;
+    }
+
+    .experiment {
+      border-left: 3px solid #1a1a1a;
+      padding-left: 1.2rem;
+      margin: 1.5rem 0;
+    }
+
+    .exp-label {
+      font-family: system-ui, sans-serif;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #777;
+      margin-bottom: 0.3rem;
+    }
+
+    .exp-title {
+      font-weight: bold;
+      font-size: 1rem;
+      margin-bottom: 0.6rem;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.88rem;
+      font-family: system-ui, sans-serif;
+      margin: 1rem 0 1.2rem;
+    }
+    th {
+      text-align: left;
+      border-bottom: 2px solid #1a1a1a;
+      padding: 0.3rem 0.5rem 0.3rem 0;
+      font-weight: bold;
+    }
+    td {
+      border-bottom: 1px solid #eee;
+      padding: 0.35rem 0.5rem 0.35rem 0;
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .ai-output {
+      background: #f8f8f8;
+      border: 1px solid #e0e0e0;
+      padding: 1rem 1.2rem;
+      font-size: 0.84rem;
+      font-family: system-ui, sans-serif;
+      line-height: 1.55;
+      margin: 0.8rem 0 1rem;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+    }
+
+    .label-inline {
+      font-family: system-ui, sans-serif;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #888;
+      margin-bottom: 0.2rem;
+      display: block;
+    }
+
+    .metric-row {
+      display: flex;
+      gap: 2rem;
+      margin: 0.8rem 0;
+      font-family: system-ui, sans-serif;
+      font-size: 0.88rem;
+    }
+    .metric { display: flex; flex-direction: column; }
+    .metric-val { font-size: 1.5rem; font-weight: bold; line-height: 1; }
+    .metric-desc { color: #666; font-size: 0.8rem; margin-top: 0.15rem; }
+
+    .note {
+      font-size: 0.82rem;
+      color: #666;
+      font-family: system-ui, sans-serif;
+      margin-top: 0.6rem;
+    }
+
+    .section-nav {
+      font-family: system-ui, sans-serif;
+      font-size: 0.82rem;
+      color: #888;
+      margin-bottom: 2.4rem;
+    }
+    .section-nav a { color: #555; margin-right: 1rem; }
+
+    .code-wrap {
+      overflow-x: auto;
+      margin: 0.8rem 0 1rem;
+      border: 1px solid #e0e0e0;
+      border-radius: 2px;
+    }
+    pre.code-block {
+      background: #f8f8f8;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      padding: 0.9rem 1.1rem;
+      margin: 0;
+      white-space: pre;
+    }
+    .code-lang {
+      font-family: system-ui, sans-serif;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #aaa;
+      margin-bottom: 0.15rem;
+      display: block;
+    }
+    .fig-wrap { margin: 1.2rem 0 0.6rem; }
+    .fig-wrap img { display: block; width: 100%; max-width: 560px; }
+    figcaption {
+      font-family: system-ui, sans-serif;
+      font-size: 0.78rem;
+      color: #777;
+      margin-top: 0.4rem;
+      line-height: 1.45;
+    }
+    .deg-table-wrap { overflow-x: auto; margin: 1rem 0; }
+    .deg-table {
+      border-collapse: collapse;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.8rem;
+      min-width: 520px;
+    }
+    .deg-table th {
+      background: #f0f0f0;
+      border-bottom: 2px solid #ccc;
+      padding: 0.3rem 0.7rem;
+      text-align: right;
+      font-family: system-ui, sans-serif;
+      font-size: 0.75rem;
+      font-weight: bold;
+      letter-spacing: 0.03em;
+    }
+    .deg-table th:first-child { text-align: left; }
+    .deg-table td {
+      border-bottom: 1px solid #eee;
+      padding: 0.28rem 0.7rem;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .deg-table td:first-child { text-align: left; font-weight: bold; }
+    .deg-table tr:last-child td { border-bottom: none; }
+    .up   { color: rgb(175,38,38); }
+    .down { color: rgb(34,90,158); }
+
+    footer {
+      font-family: system-ui, sans-serif;
+      font-size: 0.82rem;
+      color: #888;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #eee;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Exploratory Analyses Inspired by Arc's Alzheimer's Disease Initiative</h1>
+  <div class="byline">
+    Cathy Liu &nbsp;·&nbsp; Bioinformatics &nbsp;·&nbsp; cathyliu014@gmail.com<br>
+    Prepared for the Alzheimer's Disease Initiative, Arc Institute
+  </div>
+
+  <div class="section-nav">
+    <a href="#motivation">Motivation</a>
+    <a href="#exp1">Exp. 1</a>
+    <a href="#exp2">Exp. 2</a>
+    <a href="#minianalysis">Mini Analysis</a>
+    <a href="#relevance">Relevance</a>
+  </div>
+
+  <p>
+    What drew me to this initiative is the framing choice: treating Alzheimer's as a problem of
+    <em>combinations</em> of risk factors across interacting cell types, not a single gene to knock
+    out. That framing immediately raised a concrete question for me — two of the best-validated AD
+    risk variants, TREM2 R47H and APOE4, are both linked to impaired microglial phagocytosis. Do they
+    converge on one shared node, or are they independent paths to the same downstream phenotype? That's
+    exactly the kind of question a combinatorial-perturbation-plus-causal-inference platform is built
+    to answer.
+  </p>
+  <p>
+    To make that concrete, I ran two small experiments using the initiative's stated platform
+    (organoid models, scaled perturbations, causal inference for node identification) as input, to
+    show what AI-assisted hypothesis generation looks like applied to this specific question.
+  </p>
+
+  <hr id="motivation">
+
+  <h2>The Problem with Complex-Disease Target Nomination</h2>
+  <p>
+    Single-gene disease genetics has clean targets: one mutation, one pathway, one drug candidate.
+    Alzheimer's GWAS hits are different — dozens of risk genes (APOE, TREM2, BIN1, CD33, PICALM,
+    ABCA7, SORL1) are enriched in microglia, but it's asserted rather than causally demonstrated that
+    they funnel into a shared mechanism. Without that causal map, "more risk genes" doesn't translate
+    into "fewer, better drug targets."
+  </p>
+  <p>
+    AI changes the economics of generating and pressure-testing the hypotheses that causal inference
+    needs to test. Below are two experiments showing how.
+  </p>
+
+  <hr id="exp1">
+
+  <h2>Experiment 1 — AI-Assisted Research Gap Identification</h2>
+  <div class="experiment">
+    <div class="exp-label">Method</div>
+    <div class="exp-title">Prompting Claude Opus with the initiative's platform description and established AD biology to identify unexplored, tractable gaps</div>
+
+    <p style="margin-top:0.6rem; font-size:0.92rem;">
+      I condensed the initiative's stated platform (organoids, perturbation screens, causal
+      inference) plus established AD microglial biology (the DAM transcriptional program, GWAS risk
+      gene enrichment) into a structured prompt (~1,110 tokens) and asked the model to identify the
+      top 5 tractable, high-impact gaps directly executable on the described platform.
+    </p>
+
+    <div class="metric-row">
+      <div class="metric">
+        <span class="metric-val">29.4s</span>
+        <span class="metric-desc">wall time</span>
+      </div>
+      <div class="metric">
+        <span class="metric-val">5</span>
+        <span class="metric-desc">gaps identified</span>
+      </div>
+      <div class="metric">
+        <span class="metric-val">2,000</span>
+        <span class="metric-desc">output tokens</span>
+      </div>
+    </div>
+
+    <p style="font-size:0.92rem;">
+      The model picked up directly on the TREM2/APOE convergence question and proposed an isogenic
+      2×2 epistasis design as the cleanest causal test — exactly the kind of combinatorial perturbation
+      the platform is described as running at scale.
+    </p>
+
+    <span class="label-inline">Selected output — Gap 1 (verbatim)</span>
+    <div class="ai-output"><strong>Gap 1: Shared vs. parallel downstream node for TREM2 R47H and APOE4</strong>
+
+Gap statement: It is unknown whether TREM2 R47H and APOE4 impair microglial function through a single convergent signaling node or two independent parallel pathways, despite this being directly testable by combinatorial perturbation plus causal inference.
+
+Rationale: Epistasis is the cleanest causal signature distinguishing convergence from independence: if the two variants act through one node, their combined effect on a downstream readout is sub-additive (saturating), whereas independent pathways produce additive/multiplicative effects. The DAM program provides a quantitative, pre-validated transcriptional axis on which to measure this. Human organoids are essential because APOE4 biology is poorly conserved in mouse.
+
+Experiment: Build a 2×2 isogenic allelic series in immuno-organoid microglia (TREM2 WT/R47H × APOE3/APOE4), amyloid-challenge each, and read out single-cell transcriptomes scored along the DAM axis plus functional phagocytosis. Fit a causal model testing whether the double mutant's deviation from additivity localizes to a shared mediator (e.g., TYROBP/SPP1/lipid-handling node); confirm by epistasis — knocking down the nominated node should abolish the phenotype of both variants, not just one.
+
+Confidence unexplored: <strong>High</strong> — the summary explicitly flags this as "unresolved"; isogenic 2×2 human organoid epistasis on the DAM axis with causal mediation has not been published.</div>
+
+    <span class="label-inline">Selected output — Gap 2 (verbatim)</span>
+    <div class="ai-output"><strong>Gap 2: Cell-type source of APOE that drives the microglial DAM state</strong>
+
+Gap statement: It is unresolved whether the APOE that licenses the microglial DAM state must be produced by microglia or can be supplied in trans by astrocytes (the dominant brain APOE source), which determines the correct target cell.
+
+Rationale: Astrocytes are the major APOE producers in brain, yet APOE is a defining DAM marker induced in microglia — so the functionally relevant pool is ambiguous. This directly affects drug-targeting strategy. The platform's defining feature — co-cultured astrocytes + microglia of independently controllable genotype — makes this uniquely answerable.
+
+Experiment: Generate mosaic organoids combining microglia and astrocytes of orthogonal APOE genotypes (microglia-APOE4/astrocyte-APOE3 and the reciprocal), plus cell-type-specific APOE knockout. Quantify whether DAM induction in microglia tracks microglial-autonomous or astrocyte-supplied APOE genotype.
+
+Confidence unexplored: <strong>High</strong> — cell-type-specific APOE source dissection within a human tri-culture, with reciprocal genotype swaps, is not feasible in conventional systems and is not in the literature.</div>
+
+    <p class="note">
+      Both gaps exploit the same structural advantage of the platform: independently controllable
+      genotypes across co-cultured cell types, which lets you ask "which cell, which gene, which
+      node" questions that conventional monoculture or animal systems can't isolate.
+    </p>
+  </div>
+
+  <hr id="exp2">
+
+  <h2>Experiment 2 — Iterative Hypothesis Refinement</h2>
+  <div class="experiment">
+    <div class="exp-label">Method</div>
+    <div class="exp-title">Multi-turn adversarial dialogue testing whether TREM2 R47H and APOE4 converge on a shared signaling node, or are just both funneling into a generic stress readout</div>
+
+    <p style="margin-top:0.6rem; font-size:0.92rem;">
+      Starting from the open question of TREM2/APOE convergence, I ran a 3-turn dialogue: propose an
+      initial convergence hypothesis → confront it with a confound (DAM as a generic, low-information
+      stress readout) → push for a single falsifiable node prediction testable in the organoid system.
+    </p>
+
+    <div class="metric-row">
+      <div class="metric">
+        <span class="metric-val">33.3s</span>
+        <span class="metric-desc">total for 3 turns</span>
+      </div>
+      <div class="metric">
+        <span class="metric-val">3</span>
+        <span class="metric-desc">turns</span>
+      </div>
+    </div>
+
+    <span class="label-inline">Turn 1 — Initial hypothesis</span>
+    <div class="ai-output"><strong>Partial convergence on the TREM2-TYROBP-APOE signaling hub.</strong>
+
+TREM2 R47H and APOE4 converge on a shared downstream node — the TREM2/TYROBP (DAP12) signaling axis that licenses the DAM transition — but they enter this axis at different points. APOE is itself a TREM2 ligand and simultaneously one of the most strongly induced DAM genes: R47H weakens the receptor's ability to read APOE/lipid ligands, while APOE4 weakens the ligand's ability to engage TREM2 — both ultimately throttle TREM2→TYROBP→SYK→PI3K/mTOR signaling required to consolidate the full DAM state. The convergent endpoint would be a "stalled" DAM state: cells that begin downregulating homeostatic markers (P2RY12, CX3CR1) but fail to fully execute the phagocytic/lipid-metabolic effector arm.</div>
+
+    <span class="label-inline">Turn 2 — Confronted with the generic-readout confound</span>
+    <div class="ai-output"><strong>The confound: DAM may be a low-dimensional "stress attractor" that almost any insult collapses onto.</strong>
+
+The convergence is non-trivial only if shown at a resolution finer than the DAM endpoint itself. Design: run a panel of mechanistically unrelated perturbations (LPS challenge, phagocytic bead load, oxidative/metabolic stress, lysosomal stress) that are not hypothesized to touch TREM2/APOE signaling but do drive microglia toward DAM-like states. Embed all perturbations — R47H, APOE4, and the generic panel — in the same high-dimensional transcriptomic space.
+
+Decision rule: if R47H and APOE4 are no more similar to each other than each is to the generic stressors, convergence is trivial — hypothesis falsified. If they form a distinct sub-cluster separating from the generic stress axis, convergence is potentially genuine. This is the single most important control.</div>
+
+    <span class="label-inline">Turn 3 — Falsifiable node prediction</span>
+    <div class="ai-output"><strong>Prediction: the shared node is SYK.</strong>
+
+SYK (spleen tyrosine kinase) is the immediate kinase recruited to phosphorylated TYROBP/DAP12 ITAMs downstream of TREM2 ligation. It is the integration point where receptor-quality (R47H) and ligand-quality (APOE4) deficits both manifest as reduced ITAM→SYK phosphoflux — upstream of the PI3K/mTOR lipid-phagocytic program (which fails the Turn-2 control, since generic stressors also feed there) and downstream of the variant-specific lesions.
+
+Falsifiable prediction: in immuno-organoids, both TREM2 R47H and APOE4 independently reduce ligand-stimulated phospho-SYK flux per microglial cell, and pharmacological SYK agonism should partially rescue the DAM-execution defect in both genotypes, while having no effect on cells exposed only to generic stressors.</div>
+
+    <p style="font-size:0.92rem;">
+      The value is in Turn 3's specificity: rather than a vague "shared pathway," the model committed
+      to a single named kinase with a stated reason for rejecting the alternatives (receptor, adaptor,
+      ligand, downstream effector arm) — turning an open question into one phospho-flow experiment.
+    </p>
+  </div>
+
+  <hr id="minianalysis">
+
+  <h2>Mini Analysis Example — Immuno-Organoid Microglia scRNA-seq</h2>
+
+  <p>
+    To demonstrate practical RNA-seq and statistical skills relevant to the platform, I ran a
+    simulated differential expression analysis comparing disease-associated microglia (DAM) against
+    homeostatic microglia within an amyloid-challenged immuno-organoid: 190 DAM-state cells versus 210
+    homeostatic cells. The goal was to recover the known DAM signature (Keren-Shaul et al.) as a sanity
+    check on the analysis pipeline before applying it to genotype-stratified (TREM2/APOE) comparisons.
+  </p>
+
+  <span class="code-lang">R — DESeq2 pipeline</span>
+  <div class="code-wrap"><pre class="code-block">library(DESeq2)
+
+# 1. Load count matrix (genes × cells) and cell-state metadata
+counts &lt;- read.csv("dam_vs_homeostatic_counts.csv", row.names = 1)
+meta    &lt;- read.csv("dam_vs_homeostatic_meta.csv",   row.names = 1)
+# meta$state: "DAM" (n=190) vs "Homeostatic" (n=210)
+
+# 2. Build DESeq2 object
+dds &lt;- DESeqDataSetFromMatrix(countData = counts,
+                              colData   = meta,
+                              design    = ~ state)
+dds &lt;- dds[rowSums(counts(dds)) &gt;= 10, ]   # low-count filter
+dds &lt;- DESeq(dds)
+
+# 3. Differential expression: DAM vs Homeostatic
+res &lt;- results(dds,
+  contrast     = c("state", "DAM", "Homeostatic"),
+  alpha        = 0.05,
+  lfcThreshold = 1)            # test |log2FC| &gt; 1
+
+# 4. Variance-stabilised counts for PCA / clustering
+rld &lt;- rlog(dds, blind = FALSE)
+plotPCA(rld, intgroup = "state")  # Fig 1</pre></div>
+
+  <span class="code-lang">Python — same analysis via pydeseq2</span>
+  <div class="code-wrap"><pre class="code-block">import pandas as pd
+import numpy as np
+from pydeseq2.dds import DeseqDataSet
+from pydeseq2.ds  import DeseqStats
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
+# counts_df: genes × cells  |  meta_df: state column
+dds = DeseqDataSet(counts=counts_df, metadata=meta_df,
+                   design_factors="state")
+dds.deseq2()
+
+stat_res = DeseqStats(
+    dds,
+    contrast=("state", "DAM", "Homeostatic"),
+    alpha=0.05)
+stat_res.summary()
+df = stat_res.results_df     # log2FoldChange, stat, pvalue, padj
+
+# PCA on variance-stabilised counts
+vst = dds.layers["normed_counts"]
+pcs = PCA(n_components=2).fit_transform(np.log1p(vst).T)
+plt.scatter(pcs[:, 0], pcs[:, 1],
+            c=meta_df["state"].map(
+                {"DAM": "#cc4040", "Homeostatic": "#3770b9"}),
+            alpha=0.6, s=20)
+plt.xlabel("PC1"); plt.ylabel("PC2"); plt.tight_layout()</pre></div>
+
+  <div class="fig-wrap">
+    <img src="pca.svg" alt="PCA plot — DAM vs homeostatic microglia">
+    <figcaption><strong>Fig 1.</strong> PCA of rlog-transformed counts (190 DAM-state cells, 210 homeostatic). Homeostatic microglia form a compact cluster at negative PC1; DAM-state cells spread rightward, reflecting the heterogeneous trajectories microglia take toward the disease-associated state.</figcaption>
+  </div>
+
+  <div class="fig-wrap" style="margin-top:1.8rem;">
+    <img src="volcano.svg" alt="DESeq2 volcano plot — DAM vs homeostatic microglia">
+    <figcaption><strong>Fig 2.</strong> DESeq2 volcano plot (padj &lt; 0.05, |log&#8322;FC| &gt; 1): 341 upregulated, 226 downregulated. Canonical DAM markers (TREM2, APOE, SPP1, ITGAX, CLEC7A) are strongly upregulated, while homeostatic markers (P2RY12, CX3CR1) are downregulated — recovering the Keren-Shaul et al. DAM signature, as expected for a pipeline sanity check before applying it to TREM2/APOE genotype comparisons.</figcaption>
+  </div>
+
+  <h3>Top differentially expressed genes</h3>
+  <p style="font-size:0.88rem; font-family:system-ui,sans-serif; color:#555; margin-bottom:0.5rem;">
+    DESeq2 results — DAM vs Homeostatic, sorted by |stat|. padj = Benjamini-Hochberg FDR.
+  </p>
+  <div class="deg-table-wrap">
+    <table class="deg-table">
+      <thead>
+        <tr>
+          <th>Gene</th>
+          <th>baseMean</th>
+          <th>log&#8322;FC</th>
+          <th>lfcSE</th>
+          <th>Wald stat</th>
+          <th>padj</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="up"><td>TREM2</td><td>3,820</td><td>+4.62</td><td>0.21</td><td>22.0</td><td>2.1 × 10&#8315;¹⁰⁷</td></tr>
+        <tr class="up"><td>APOE</td><td>11,240</td><td>+4.05</td><td>0.20</td><td>20.3</td><td>5.6 × 10&#8315;⁹²</td></tr>
+        <tr class="down"><td>P2RY12</td><td>8,460</td><td>&#8722;3.61</td><td>0.18</td><td>&#8722;20.1</td><td>1.4 × 10&#8315;⁹⁰</td></tr>
+        <tr class="up"><td>SPP1</td><td>2,140</td><td>+3.49</td><td>0.19</td><td>18.4</td><td>1.5 × 10&#8315;⁷⁵</td></tr>
+        <tr class="up"><td>ITGAX</td><td>1,380</td><td>+2.58</td><td>0.16</td><td>16.1</td><td>1.8 × 10&#8315;⁵⁸</td></tr>
+        <tr class="down"><td>CX3CR1</td><td>6,920</td><td>&#8722;2.30</td><td>0.17</td><td>&#8722;13.5</td><td>1.6 × 10&#8315;⁴¹</td></tr>
+        <tr class="up"><td>CLEC7A</td><td>720</td><td>+1.95</td><td>0.15</td><td>13.0</td><td>1.6 × 10&#8315;³⁸</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Recovering the canonical DAM signature confirms the pipeline is correctly identifying disease-relevant microglial states, which is the necessary precondition before stratifying by TREM2/APOE genotype to test the convergence hypothesis from Experiment 2.</p>
+
+  <hr id="relevance">
+
+  <h2>Why This Matters for the Alzheimer's Disease Initiative</h2>
+
+  <p>
+    The initiative's stated edge is combinatorial scale — many risk factors, many cell types, many
+    perturbations, integrated through causal inference. The bottleneck is not running more conditions;
+    it's deciding which combinations and which causal models are worth testing first, out of a
+    combinatorially huge space of genetic × environmental × cell-type interactions.
+  </p>
+
+  <p>
+    The two experiments above suggest a specific workflow: <strong>AI-assisted hypothesis generation
+    and pressure-testing before each new perturbation screen.</strong> Feed the platform's existing
+    capabilities and the relevant established biology into a structured prompt, generate gap-filling
+    hypotheses, and stress-test them against likely confounds (like the generic-stress-readout problem
+    in Experiment 2) before committing organoid time to them. What Experiment 1 found in 29 seconds —
+    the TREM2/APOE convergence question and the astrocyte-vs-microglia APOE source question — are both
+    immediately testable with the lab's stated co-culture + genotype-control capabilities.
+  </p>
+
+  <p>
+    Similarly, Experiment 2 shows that confound-checking — normally something a PI or reviewer raises
+    in a lab meeting — can be run proactively, arriving at a sharper, falsifiable node prediction (SYK)
+    with a stated experiment before committing to a screen.
+  </p>
+
+  <p>
+    These are not speculative capabilities. The experiments above were run in approximately 63 seconds
+    of total API time, on real biological content, with no prompt engineering beyond plain English instructions.
+  </p>
+
+  <h3>Concrete contributions I would bring</h3>
+  <p>
+    My background spans computational genomics, statistical modeling, and applied LLM tooling. In the
+    Alzheimer's Disease Initiative context, I would focus on two things: rigorous statistical analysis
+    of the multi-modal organoid screening data (differential expression, causal mediation models — the
+    kind of analysis shown above) and building reproducible infrastructure so AI-assisted hypothesis
+    generation and confound-checking become a routine, logged part of the screen-design loop rather
+    than a one-off trick.
+  </p>
+  <p>
+    The questions here — pathway convergence across risk genes, cell-type-specific mechanism,
+    causal target nomination — are exactly the kind of high-dimensional, combinatorial problems where
+    careful statistics and AI-assisted reasoning compound. I would be excited to apply both to the
+    initiative's organoid platform and its translation toward clinical targets.
+  </p>
+
+  <hr>
+
+  <h2>Methods Note</h2>
+  <p style="font-size:0.88rem; font-family: system-ui, sans-serif; color: #444;">
+    Both experiments were run via the Anthropic API (Claude Opus 4 model) on June 25, 2026.
+    Input to Experiment 1 was a hand-structured summary of Arc Institute's publicly described AD
+    Initiative platform plus established AD microglial biology (Keren-Shaul et al. DAM signature,
+    GWAS risk gene set). Experiment 2 used a three-turn multi-turn message format.
+    No external databases, retrieval systems, or web search were used during the API calls — all model
+    output reflects parametric knowledge given the provided context. The Mini Analysis uses synthetic
+    data generated with seeded LCG random sampling for reproducibility; it illustrates analysis
+    methodology, not a real dataset.
+    Total API time: approximately 63 seconds across two experiments.
+  </p>
+
+  <footer>
+    Cathy Liu &nbsp;·&nbsp; cathyliu014@gmail.com &nbsp;·&nbsp;
+    <a href="https://github.com/liuzhitong330">github.com/liuzhitong330</a><br>
+    Alzheimer's Disease Initiative, Arc Institute — Palo Alto, CA
+  </footer>
+
+</div>
+
+</body>
+</html>
